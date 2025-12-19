@@ -1,0 +1,97 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kedi Isırır</title><style>
+html,body{height:100%;margin:0}
+body{display:grid;place-items:center;background:radial-gradient(circle at top,#ff9acb,#ff4f8b);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;overflow:hidden}
+.heart{position:absolute;width:18px;height:18px;background:#ff2f6f;transform:rotate(45deg);animation:float 6s linear infinite;opacity:.6}
+.heart:before,.heart:after{content:"";position:absolute;width:18px;height:18px;background:#ff2f6f;border-radius:50%}
+.heart:before{left:-9px}.heart:after{top:-9px}
+@keyframes float{0%{transform:translateY(100vh) rotate(45deg)}100%{transform:translateY(-10vh) rotate(45deg)}}
+.mektup{font-size:130px;cursor:pointer;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.icerik{display:none;background:rgba(255,255,255,.22);backdrop-filter:blur(12px);border-radius:36px;padding:36px 44px;text-align:center;box-shadow:0 25px 70px rgba(0,0,0,.25)}
+.kedi{font-size:140px;cursor:pointer;user-select:none;display:block;transition:transform .15s ease}
+.isir{animation:isirma .35s ease}
+@keyframes isirma{0%{transform:scale(1.4)}50%{transform:scale(1.75) translateY(-12px)}100%{transform:scale(1.4)}}
+.shake{animation:shake .3s}
+@keyframes shake{0%{transform:translateX(0)}25%{transform:translateX(-10px)}50%{transform:translateX(10px)}75%{transform:translateX(-6px)}100%{transform:translateX(0)}}
+.kap{margin-top:8px;font-size:64px;user-select:none}
+.doluluk{height:8px;width:0%;background:#ff8ab6;border-radius:999px;margin:6px auto 0;transition:width .3s}
+.yazi{margin-top:16px;background:#fff;color:#111;padding:12px 22px;border-radius:18px;font-size:26px;font-weight:900;display:inline-block}
+</style></head><body>
+
+<div id="mektup" class="mektup">💌</div>
+
+<div id="icerik" class="icerik">
+  <div id="kedi" class="kedi">😺</div>
+  <div class="kap">🥣</div>
+  <div id="bar" class="doluluk"></div>
+  <div class="yazi">Seni yerim</div>
+  <div class="yazi">Üstüme tıkla 😼</div>
+</div>
+
+<script>
+/* kalpler */
+for(let i=0;i<30;i++){
+ const h=document.createElement("div");
+ h.className="heart";
+ h.style.left=Math.random()*100+"vw";
+ h.style.animationDuration=(4+Math.random()*4)+"s";
+ document.body.appendChild(h);
+}
+
+/* ✅ MOBİL UYUMLU: id'leri açıkça al */
+const mektup = document.getElementById("mektup");
+const icerik = document.getElementById("icerik");
+
+mektup.onclick=()=>{
+ mektup.style.display="none";
+ icerik.style.display="block";
+};
+
+/* ses */
+function hamSound(freq){
+ try{
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const o=ctx.createOscillator(), g=ctx.createGain();
+  o.frequency.value=freq; o.type="square";
+  g.gain.value=.0001;
+  o.connect(g); g.connect(ctx.destination);
+  o.start();
+  g.gain.exponentialRampToValueAtTime(.3,ctx.currentTime+.03);
+  g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.2);
+  o.stop(ctx.currentTime+.22);
+ }catch(e){}
+}
+
+/* kedi davranışı */
+let scale=1.4, clicks=0, food=0;
+const kedi=document.getElementById("kedi");
+const bar=document.getElementById("bar");
+
+kedi.style.transform="scale("+scale+")";
+
+kedi.onclick=()=>{
+ clicks++;
+ scale+=0.12;
+ kedi.style.transform="scale("+scale+")";
+
+ if(clicks%2===0){
+   kedi.textContent="😼";
+   kedi.classList.remove("isir");
+   void kedi.offsetWidth;
+   kedi.classList.add("isir");
+   document.body.classList.remove("shake");
+   void document.body.offsetWidth;
+   document.body.classList.add("shake");
+
+   hamSound(180);
+   setTimeout(()=>hamSound(420),120);
+
+   food=Math.min(food+20,100);
+   bar.style.width=food+"%";
+
+   setTimeout(()=>{kedi.textContent="😺";},300);
+ }
+};
+</script>
+
+</body></html>
